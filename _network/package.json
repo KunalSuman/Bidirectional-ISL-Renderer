@@ -1,0 +1,13 @@
+{
+  "name": "isl-network-demo",
+  "version": "1.0.0",
+  "description": "Network & Internet ready ISL Bidirectional Demo (LAN IP + Remote Docker Peer + Internet Tunnel)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

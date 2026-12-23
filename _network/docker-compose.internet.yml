@@ -1,0 +1,10 @@
+# Optional overlay that exposes your local server over ANY internet network
+# via a free, zero-account Cloudflare Quick Tunnel (prints https://xxxx.trycloudflare.com).
+services:
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: isl-internet-tunnel
+    depends_on:
+      - isl-network
+    command: tunnel --no-autoupdate --url http://isl-network:3000
+    restart: unless-stopped

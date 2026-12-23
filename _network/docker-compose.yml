@@ -1,0 +1,13 @@
+services:
+  isl-network:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: isl-network-demo
+    ports:
+      - "0.0.0.0:3000:3000"
+    environment:
+      - PORT=3000
+      - HOST=0.0.0.0
+      - HOST_LAN_IP=${HOST_LAN_IP:-}
+    restart: unless-stopped

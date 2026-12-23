@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ISL Network Demo — Role &amp; IP Setup</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">🤟</span>
+      <div>
+        <div class="brand-title">ISL Sign Studio — Network Edition</div>
+        <div class="brand-sub">LAN IP · Two-Machine Docker · Internet Tunnel</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span class="conn-pill">
+        <span class="conn-dot ok" id="targetDot"></span>
+        <span id="targetLabel">Server: This Machine</span>
+      </span>
+    </div>
+  </header>
+
+  <main class="landing-wrap">
+    <div class="landing-hero">
+      <h1>Network &amp; Internet Demo Setup</h1>
+      <p>
+        Either open this machine's IP directly in your professor's browser, <strong>or</strong> if both
+        machines are running the Docker build, paste the host machine's IP (or tunnel link) on the right
+        and pick a role below.
+      </p>
+    </div>
+
+    <section class="net-setup-grid">
+      <div class="net-panel">
+        <div class="kicker">Option A — Host From This Machine</div>
+        <div class="net-panel-title">Your Shareable IP / URL</div>
+        <div class="net-panel-sub">
+          Copy one of these and paste it into the other machine's browser (or into Option B on the other machine's Docker UI):
+        </div>
+        <div class="ip-list" id="ipList">
+          <div class="muted-hint">Detecting network addresses...</div>
+        </div>
+      </div>
+
+      <div class="net-panel">
+        <div class="kicker">Option B — Connect This Docker UI to Remote IP</div>
+        <div class="net-panel-title">Paste Peer Machine IP or Tunnel URL</div>
+        <div class="net-panel-sub">
+          Leave blank to use this machine, or paste e.g. <code>192.168.1.42</code> or <code>https://xxxx.trycloudflare.com</code>:
+        </div>
+        <form id="connectForm" class="connect-row">
+          <input
+            type="text"
+            id="remoteInput"
+            placeholder="e.g. 192.168.1.42 or https://...trycloudflare.com"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn primary">Connect</button>
+          <button type="button" class="btn ghost" id="resetLocalBtn">Use Local</button>
+        </form>
+        <div class="net-status" id="netStatus"></div>
+      </div>
+    </section>
+
+    <div class="role-cards">
+      <a class="role-card" id="disabledLink" href="/disabled">
+        <div class="role-card-icon">🤟</div>
+        <div class="role-card-title">1. Disabled User</div>
+        <div class="role-card-desc">
+          Receives incoming English messages over the network, displays the converted ISL Gloss,
+          and renders the 3D hand sign animations automatically.
+        </div>
+        <div class="role-card-cta">Open Disabled User Window →</div>
+      </a>
+
+      <a class="role-card" id="normalLink" href="/normal">
+        <div class="role-card-icon">🗣️</div>
+        <div class="role-card-title">2. Normal User</div>
+        <div class="role-card-desc">
+          Clean chat interface only. Type English sentences (use <code>[NAME]</code> for fingerspelling)
+          to send them over the network straight into the Disabled User's 3D ISL renderer.
+        </div>
+        <div class="role-card-cta">Open Normal User Window →</div>
+      </a>
+    </div>
+  </main>
+
+  <script src="/network.js"></script>
+  <script>
+    const ipList = document.getElementById("ipList");
+    const connectForm = document.getElementById("connectForm");
+    const remoteInput = document.getElementById("remoteInput");
+    const resetLocalBtn = document.getElementById("resetLocalBtn");
+    const netStatus = document.getElementById("netStatus");
+    const targetLabel = document.getElementById("targetLabel");
+    const targetDot = document.getElementById("targetDot");
+    const disabledLink = document.getElementById("disabledLink");
+    const normalLink = document.getElementById("normalLink");
+
+    function updateRoleLinks() {
+      const base = window.IslNet.getActiveServerBase();
+      disabledLink.href = window.IslNet.roleHref("/disabled");
+      normalLink.href = window.IslNet.roleHref("/normal");
+      remoteInput.value = base;
+      targetLabel.textContent = base ? `Server: ${base}` : "Server: This Machine (Local)";
+    }
+
+    async function copyText(text, btn) {
+      try {
+        await navigator.clipboard.writeText(text);
+        const prev = btn.textContent;
+        btn.textContent = "Copied ✓";
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      } catch (_) {}
+    }
+
+    function addIpRow(label, valueToCopy) {
+      const row = document.createElement("div");
+      row.className = "ip-row";
+      const span = document.createElement("span");
+      span.textContent = label;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn small";
+      btn.textContent = "Copy";
+      btn.addEventListener("click", () => copyText(valueToCopy, btn));
+      row.appendChild(span);
+      row.appendChild(btn);
+      ipList.appendChild(row);
+    }
+
+    async function loadNetworkInfo() {
+      ipList.innerHTML = "";
+      if (window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1") {
+        addIpRow(window.location.origin, window.location.origin);
+      }
+      try {
+        const res = await fetch("/api/network-info");
+        if (res.ok) {
+          const info = await res.json();
+          for (const u of info.urls || []) {
+            if (u.base !== window.location.origin) {
+              addIpRow(`${u.ip}  (${u.base})`, u.base);
+            }
+          }
+        }
+      } catch (_) {}
+      if (!ipList.children.length) {
+        addIpRow(window.location.origin + " (run start_windows.bat / start_linux.sh for LAN IP)", window.location.origin);
+      }
+    }
+
+    connectForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const raw = remoteInput.value.trim();
+      netStatus.className = "net-status";
+      netStatus.textContent = "Checking connection...";
+      const res = await window.IslNet.probeServer(raw);
+      if (res.ok) {
+        window.IslNet.setActiveServerBase(raw);
+        updateRoleLinks();
+        targetDot.className = "conn-dot ok";
+        netStatus.className = "net-status ok";
+        netStatus.textContent = res.base
+          ? `Connected to remote server ${res.base} ✓ (Now choose a role below)`
+          : "Connected to local server ✓";
+      } else {
+        targetDot.className = "conn-dot err";
+        netStatus.className = "net-status err";
+        netStatus.textContent = `Could not reach ${res.base || "server"} (${res.error}). Check firewall / same Wi-Fi or use Internet Tunnel.`;
+      }
+    });
+
+    resetLocalBtn.addEventListener("click", () => {
+      window.IslNet.setActiveServerBase("");
+      updateRoleLinks();
+      targetDot.className = "conn-dot ok";
+      netStatus.className = "net-status ok";
+      netStatus.textContent = "Switched back to this machine's local server ✓";
+    });
+
+    updateRoleLinks();
+    loadNetworkInfo();
+  </script>
+</body>
+</html>

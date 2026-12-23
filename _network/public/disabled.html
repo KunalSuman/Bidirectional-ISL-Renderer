@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Disabled User — 3D ISL Renderer (Network)</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">🤟</span>
+      <div>
+        <div class="brand-title">ISL Sign Studio</div>
+        <div class="brand-sub">Disabled User Window</div>
+      </div>
+    </div>
+
+    <div class="role-badge disabled-role">Role: Disabled User (ISL 3D Receiver)</div>
+
+    <div class="topbar-actions">
+      <span class="conn-pill">
+        <span class="conn-dot" id="connDot"></span>
+        <span id="connText">Connecting...</span>
+      </span>
+      <button class="btn ghost" id="dictBtn">Dictionary</button>
+      <button class="btn ghost" id="clearBtn">Clear</button>
+      <a class="btn ghost" id="switchRoleLink" href="/">Switch Role / IP</a>
+    </div>
+  </header>
+
+  <div class="net-bar">
+    <div class="net-bar-left">
+      <span>Connected Server:</span>
+      <strong id="activeServerLabel">This Machine (Local)</strong>
+    </div>
+    <form class="net-bar-form" id="peerForm">
+      <input
+        type="text"
+        id="peerInput"
+        placeholder="Paste peer IP or tunnel URL (blank = local)..."
+        autocomplete="off"
+      />
+      <button type="submit" class="btn small primary">Connect IP</button>
+      <button type="button" class="btn small ghost" id="localBtn">Local</button>
+    </form>
+  </div>
+
+  <main class="grid-disabled">
+    <section class="stage-column">
+      <div class="gloss-banner" id="glossBanner" hidden>
+        <div>
+          <span class="kicker">Incoming English (from Normal User)</span>
+          <div class="english-text" id="englishText"></div>
+        </div>
+        <div>
+          <span class="kicker">Converted ISL Gloss</span>
+          <div class="gloss-text" id="glossText"></div>
+        </div>
+      </div>
+
+      <div class="renderer-card">
+        <div class="stage">
+          <canvas id="glCanvas"></canvas>
+          <canvas id="overlayCanvas"></canvas>
+
+          <div class="hud-top">
+            <div class="hud-badge">
+              <span id="statusDot" class="dot idle"></span>
+              <span id="statusText">Ready</span>
+            </div>
+            <div class="hud-badge" id="backendBadge">WebGL2 3D Hand</div>
+          </div>
+
+          <div class="empty-state" id="emptyState">
+            <div class="big-sign">🤟</div>
+            <div class="empty-title">Waiting for Message from Normal User</div>
+            <div class="empty-sub">
+              Have the other machine open <strong>/normal</strong> on the same server IP (or tunnel URL)
+              and send a sentence — it will automatically convert to ISL Gloss and render here in 3D.
+            </div>
+          </div>
+
+          <div class="missing-banner" id="missingBanner"></div>
+        </div>
+
+        <div class="gloss-strip">
+          <div class="gloss-strip-header">
+            <span class="kicker">ISL Gloss Timeline (click any sign to jump)</span>
+          </div>
+          <div class="pills" id="glossPills">
+            <span class="muted-hint">No gloss tokens yet.</span>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="ctrl-group">
+            <button class="btn primary" id="playPauseBtn">Play</button>
+            <button class="btn" id="replayBtn">Replay</button>
+            <label class="speed-wrap">
+              <span>Speed</span>
+              <input type="range" id="speedSlider" min="0.2" max="1.5" step="0.05" value="0.5" />
+              <span id="speedVal">0.50x</span>
+            </label>
+          </div>
+          <div class="ctrl-group">
+            <div class="seg" id="modeSeg">
+              <button data-mode="3" class="active">3D Hand</button>
+              <button data-mode="2">IK Skeleton</button>
+              <button data-mode="1">Raw</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="chat-card">
+      <div class="chat-header">
+        <span>Conversation with Normal User</span>
+        <span class="muted-hint">Incoming auto-renders</span>
+      </div>
+      <div class="chat-feed" id="chatFeed"></div>
+      <form id="replyForm" class="chat-input-bar">
+        <input
+          type="text"
+          id="replyInput"
+          placeholder="Reply in English to Normal User..."
+          autocomplete="off"
+        />
+        <button type="submit" class="btn primary">Send Reply</button>
+      </form>
+    </aside>
+  </main>
+
+  <div class="modal-backdrop" id="dictModal" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">Loaded ISL Dictionary</div>
+          <div class="muted-hint" id="dictStats"></div>
+        </div>
+        <button class="btn ghost" id="dictCloseBtn">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="kicker">Animated Words (click to preview sign)</div>
+        <div class="dict-grid" id="dictWords"></div>
+        <div class="kicker" style="margin-top: 16px;">Static Alphabets (click to preview sign)</div>
+        <div class="dict-grid" id="dictAlphabets"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/network.js"></script>
+  <script src="/renderer.js"></script>
+  <script src="/disabled.js"></script>
+</body>
+</html>
