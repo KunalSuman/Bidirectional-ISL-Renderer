@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Normal User — Send to ISL Renderer</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">🗣️</span>
+      <div>
+        <div class="brand-title">ISL Sign Studio</div>
+        <div class="brand-sub">Normal User Window</div>
+      </div>
+    </div>
+
+    <div class="role-badge normal-role">Role: Normal User (Sends to Disabled Renderer)</div>
+
+    <div class="topbar-actions">
+      <span class="conn-pill">
+        <span class="conn-dot" id="connDot"></span>
+        <span id="connText">Connecting...</span>
+      </span>
+      <button class="btn ghost" id="clearBtn">Clear</button>
+      <a class="btn ghost" href="/">Switch Role</a>
+    </div>
+  </header>
+
+  <main class="normal-container">
+    <div class="chat-card normal-chat-card">
+      <div class="chat-header">
+        <span>Conversation with Disabled User</span>
+        <span class="muted-hint">Messages you send render in 3D on the Disabled User window</span>
+      </div>
+
+      <div class="chat-feed" id="chatFeed"></div>
+
+      <div class="quick-bar">
+        <span class="muted-hint">Quick send:</span>
+        <button type="button" class="chip" data-text="Good morning, my name is [KUNAL]">Good morning, my name is [KUNAL]</button>
+        <button type="button" class="chip" data-text="How are you today?">How are you today?</button>
+        <button type="button" class="chip" data-text="I ate an apple today">I ate an apple today</button>
+      </div>
+
+      <form id="sendForm" class="chat-input-bar">
+        <input
+          type="text"
+          id="sendInput"
+          placeholder="Type English to render on Disabled User's screen (use [NAME] to fingerspell)..."
+          autocomplete="off"
+          autofocus
+        />
+        <button type="submit" class="btn primary" id="sendBtn">Send to Renderer</button>
+      </form>
+    </div>
+  </main>
+
+  <script src="/normal.js"></script>
+</body>
+</html>
